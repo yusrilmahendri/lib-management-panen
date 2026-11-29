@@ -127,19 +127,38 @@ function submit() {
                         >
                     </div>
                     <div
-                        class="space-y-2 rounded-lg border border-gray-200 bg-stone-50 p-4 text-sm"
+                        class="space-y-4 rounded-2xl border border-stone-200 bg-gradient-to-br from-white to-stone-50 p-4 shadow-sm sm:p-6"
                     >
-                        <p class="font-semibold text-gray-700">
-                            Simulasi Perbandingan
-                        </p>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div
-                                class="inline-flex min-h-10 items-center justify-center rounded-xl bg-green-50 p-3"
+                        <div>
+                            <h2
+                                class="text-base font-bold text-stone-900 sm:text-lg"
                             >
-                                <p class="text-xs text-gray-500">
-                                    Metode per Kg
+                                Simulasi Perbandingan
+                            </h2>
+                            <p class="mt-1 text-sm text-stone-500">
+                                Perkiraan biaya untuk periode panen yang
+                                dipilih.
+                            </p>
+                        </div>
+                        <div
+                            class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                        >
+                            <article
+                                class="min-w-0 rounded-xl border bg-emerald-50/70 p-4 transition sm:p-5"
+                                :class="
+                                    form.metode_pembayaran === 'kg'
+                                        ? 'border-emerald-300 ring-2 ring-emerald-100'
+                                        : 'border-emerald-100'
+                                "
+                            >
+                                <p
+                                    class="text-xs font-semibold tracking-wide text-emerald-900/70 uppercase"
+                                >
+                                    Upah per kilogram
                                 </p>
-                                <p class="text-lg font-bold text-green-700">
+                                <p
+                                    class="mt-2 text-xl font-bold tracking-tight break-words text-emerald-800 sm:text-2xl"
+                                >
                                     {{
                                         formatRupiah(
                                             selectedPeriode(periodePanens)!
@@ -147,8 +166,8 @@ function submit() {
                                         )
                                     }}
                                 </p>
-                                <p class="text-xs text-gray-400">
-                                    Total:
+                                <p class="mt-1 text-xs text-stone-500">
+                                    Total berat:
                                     {{
                                         selectedPeriode(
                                             periodePanens,
@@ -158,14 +177,23 @@ function submit() {
                                     }}
                                     kg
                                 </p>
-                            </div>
-                            <div
-                                class="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-50 p-3"
+                            </article>
+                            <article
+                                class="min-w-0 rounded-xl border bg-blue-50/70 p-4 transition sm:p-5"
+                                :class="
+                                    form.metode_pembayaran === 'harian'
+                                        ? 'border-blue-300 ring-2 ring-blue-100'
+                                        : 'border-blue-100'
+                                "
                             >
-                                <p class="text-xs text-gray-500">
-                                    Metode Harian
+                                <p
+                                    class="text-xs font-semibold tracking-wide text-blue-900/70 uppercase"
+                                >
+                                    Upah harian
                                 </p>
-                                <p class="text-lg font-bold text-blue-700">
+                                <p
+                                    class="mt-2 text-xl font-bold tracking-tight break-words text-blue-800 sm:text-2xl"
+                                >
                                     {{
                                         formatRupiah(
                                             selectedPeriode(periodePanens)!
@@ -173,14 +201,26 @@ function submit() {
                                         )
                                     }}
                                 </p>
-                            </div>
-                            <div
-                                class="inline-flex min-h-10 items-center justify-center rounded-xl bg-amber-50 p-3"
-                            >
-                                <p class="text-xs text-gray-500">
-                                    Metode per Jam
+                                <p class="mt-1 text-xs text-stone-500">
+                                    Total upah pekerja harian
                                 </p>
-                                <p class="text-lg font-bold text-amber-800">
+                            </article>
+                            <article
+                                class="min-w-0 rounded-xl border bg-amber-50/70 p-4 transition sm:p-5"
+                                :class="
+                                    form.metode_pembayaran === 'jam'
+                                        ? 'border-amber-300 ring-2 ring-amber-100'
+                                        : 'border-amber-100'
+                                "
+                            >
+                                <p
+                                    class="text-xs font-semibold tracking-wide text-amber-900/70 uppercase"
+                                >
+                                    Upah per jam
+                                </p>
+                                <p
+                                    class="mt-2 text-xl font-bold tracking-tight break-words text-amber-800 sm:text-2xl"
+                                >
                                     {{
                                         formatRupiah(
                                             selectedPeriode(periodePanens)!
@@ -188,40 +228,56 @@ function submit() {
                                         )
                                     }}
                                 </p>
-                            </div>
+                                <p class="mt-1 text-xs text-stone-500">
+                                    Total upah berdasarkan jam kerja
+                                </p>
+                            </article>
+                            <article
+                                class="min-w-0 rounded-xl border border-yellow-200 bg-yellow-50/80 p-4 sm:p-5"
+                            >
+                                <p
+                                    class="text-xs font-semibold tracking-wide text-yellow-900/70 uppercase"
+                                >
+                                    Biaya operasional
+                                </p>
+                                <p
+                                    class="mt-2 text-xl font-bold tracking-tight break-words text-yellow-800 sm:text-2xl"
+                                >
+                                    {{
+                                        formatRupiah(
+                                            selectedPeriode(periodePanens)!
+                                                .total_operasional,
+                                        )
+                                    }}
+                                </p>
+                                <p class="mt-1 text-xs text-stone-500">
+                                    Total biaya operasional periode
+                                </p>
+                            </article>
                         </div>
                         <div
-                            class="inline-flex min-h-10 items-center justify-center rounded-xl bg-yellow-50 p-3"
-                        >
-                            <p class="text-xs text-gray-500">
-                                Biaya Operasional
-                            </p>
-                            <p class="font-semibold text-yellow-700">
-                                {{
-                                    formatRupiah(
-                                        selectedPeriode(periodePanens)!
-                                            .total_operasional,
-                                    )
-                                }}
-                            </p>
-                        </div>
-                        <div
-                            class="rounded p-3"
+                            class="flex flex-col gap-1 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                             :class="
                                 selectedPeriode(periodePanens)!.selisih >= 0
-                                    ? 'bg-red-50'
-                                    : 'bg-green-50'
+                                    ? 'bg-rose-50'
+                                    : 'bg-emerald-50'
                             "
                         >
-                            <p class="text-xs text-gray-500">
-                                Selisih (Harian − Kg)
-                            </p>
+                            <div>
+                                <p class="text-sm font-semibold text-stone-800">
+                                    Selisih upah harian dan per kilogram
+                                </p>
+                                <p class="text-xs text-stone-500">
+                                    Perbandingan ini tidak termasuk biaya
+                                    operasional.
+                                </p>
+                            </div>
                             <p
-                                class="font-bold"
+                                class="text-lg font-bold break-words sm:text-xl"
                                 :class="
                                     selectedPeriode(periodePanens)!.selisih >= 0
-                                        ? 'text-red-600'
-                                        : 'text-green-600'
+                                        ? 'text-rose-700'
+                                        : 'text-emerald-800'
                                 "
                             >
                                 {{
@@ -229,11 +285,14 @@ function submit() {
                                         selectedPeriode(periodePanens)!.selisih,
                                     )
                                 }}
-                                <span class="text-xs font-normal">{{
-                                    selectedPeriode(periodePanens)!.selisih >= 0
-                                        ? '(Harian lebih mahal)'
-                                        : '(Kg lebih mahal)'
-                                }}</span>
+                                <span class="text-xs font-medium">
+                                    {{
+                                        selectedPeriode(periodePanens)!
+                                            .selisih >= 0
+                                            ? 'Harian lebih mahal'
+                                            : 'Per kilogram lebih mahal'
+                                    }}
+                                </span>
                             </p>
                         </div>
                     </div>
