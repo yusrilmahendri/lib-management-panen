@@ -22,7 +22,7 @@ class SharedUpahController extends Controller
             'periode' => $detailUpah->periodePanen?->nama
                 ?? $detailUpah->periodePanen?->tanggal_mulai?->format('d M Y'),
             'tonasePanen' => (float) $tonasePanen,
-            'gaji' => (float) $detailUpah->upah_harian,
+            'gaji' => (float) $detailUpah->total_upah,
         ]);
     }
 }

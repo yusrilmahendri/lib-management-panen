@@ -187,7 +187,7 @@ const quickLinks = [
                         class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-lg shadow-stone-900/5"
                     >
                         <p class="text-sm font-medium text-stone-500">
-                            Total Upah Harian
+                            Total Upah Tercatat
                         </p>
                         <p
                             class="mt-3 text-xl font-bold break-words text-indigo-700 sm:text-2xl"

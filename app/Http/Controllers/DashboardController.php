@@ -21,7 +21,7 @@ class DashboardController extends Controller
             'totalPekerja' => Pekerja::count(),
             'totalPeriodePanen' => PeriodePanen::count(),
             'totalPanenKg' => Panen::sum('berat'),
-            'totalDetailUpah' => DetailUpah::sum('upah_harian'),
+            'totalDetailUpah' => DetailUpah::sum('total_upah'),
             'totalBiayaOperasional' => BiayaOperasional::sum('jumlah'),
             'totalUpah' => PerhitunganUpah::sum('total_biaya'),
         ];

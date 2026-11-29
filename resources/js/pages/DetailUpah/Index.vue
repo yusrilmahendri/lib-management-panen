@@ -4,9 +4,14 @@ import { computed, ref } from 'vue';
 
 interface DetailUpah {
     id: number;
+    metode_pembayaran: 'kg' | 'jam' | 'harian';
     hari_kerja: number;
     tarif_harian: string;
-    upah_harian: string;
+    jumlah_kg: string | null;
+    tarif_per_kg: string | null;
+    jumlah_jam: string | null;
+    tarif_per_jam: string | null;
+    total_upah: string;
     share_url: string;
     pekerja: { id: number; nama: string } | null;
     periode_panen: {
@@ -16,21 +21,40 @@ interface DetailUpah {
     } | null;
 }
 
-const props = defineProps<{ detailUpahs: DetailUpah[] }>();
 const search = ref('');
+const page = defineProps<{
+    detailUpahs: DetailUpah[];
+    flash: { success?: string };
+}>();
 const filteredDetailUpahs = computed(() =>
-    props.detailUpahs.filter((d) =>
+    page.detailUpahs.filter((d) =>
         matchesSearch(
             search.value,
             d.pekerja?.nama,
             d.periode_panen?.nama,
             d.periode_panen?.tanggal_mulai,
-            d.hari_kerja,
-            d.tarif_harian,
-            d.upah_harian,
+            metodeLabel(d.metode_pembayaran),
+            detailLabel(d),
+            d.total_upah,
         ),
     ),
 );
+
+function metodeLabel(metode: DetailUpah['metode_pembayaran']): string {
+    return { kg: 'Per kilogram', jam: 'Per jam', harian: 'Harian' }[metode];
+}
+
+function detailLabel(detail: DetailUpah): string {
+    if (detail.metode_pembayaran === 'kg') {
+        return `${detail.jumlah_kg ?? 0} kg × ${formatRupiah(detail.tarif_per_kg ?? '0')}/kg`;
+    }
+
+    if (detail.metode_pembayaran === 'jam') {
+        return `${detail.jumlah_jam ?? 0} jam × ${formatRupiah(detail.tarif_per_jam ?? '0')}/jam`;
+    }
+
+    return `${detail.hari_kerja} hari × ${formatRupiah(detail.tarif_harian)}/hari`;
+}
 
 function matchesSearch(
     query: string,
@@ -127,7 +151,7 @@ async function shareResult(detailUpah: DetailUpah) {
                             class="rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur"
                         >
                             <span class="block text-xl font-bold">{{
-                                detailUpahs.length
+                                page.detailUpahs.length
                             }}</span
                             ><span class="text-xs text-emerald-100/75"
                                 >data</span
@@ -170,7 +194,7 @@ async function shareResult(detailUpah: DetailUpah) {
                     <span
                         class="w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-stone-500 shadow-sm ring-1 ring-stone-200"
                         >{{ filteredDetailUpahs.length }} dari
-                        {{ detailUpahs.length }} data</span
+                        {{ page.detailUpahs.length }} data</span
                     >
                 </div>
                 <label
@@ -217,6 +241,13 @@ async function shareResult(detailUpah: DetailUpah) {
                     class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-lg shadow-stone-900/5"
                 >
                     <div
+                        v-if="page.flash?.success"
+                        role="status"
+                        class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900"
+                    >
+                        {{ page.flash.success }}
+                    </div>
+                    <div
                         class="flex items-center justify-between border-b border-stone-100 px-5 py-4"
                     >
                         <p class="font-semibold text-stone-800">Daftar data</p>
@@ -250,13 +281,13 @@ async function shareResult(detailUpah: DetailUpah) {
                                         scope="col"
                                         class="px-5 py-4 text-left text-xs font-bold tracking-wider whitespace-nowrap text-stone-500 uppercase"
                                     >
-                                        Hari Kerja
+                                        Metode
                                     </th>
                                     <th
                                         scope="col"
                                         class="px-5 py-4 text-left text-xs font-bold tracking-wider whitespace-nowrap text-stone-500 uppercase"
                                     >
-                                        Tarif Harian
+                                        Rincian
                                     </th>
                                     <th
                                         scope="col"
@@ -300,20 +331,20 @@ async function shareResult(detailUpah: DetailUpah) {
                                         }}</span>
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
-                                        <span class="text-stone-600"
-                                            >{{ d.hari_kerja }} hari</span
-                                        >
+                                        <span class="text-stone-600">{{
+                                            metodeLabel(d.metode_pembayaran)
+                                        }}</span>
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span class="text-stone-600">{{
-                                            formatRupiah(d.tarif_harian)
+                                            detailLabel(d)
                                         }}</span>
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span
                                             class="font-bold text-indigo-700"
                                             >{{
-                                                formatRupiah(d.upah_harian)
+                                                formatRupiah(d.total_upah)
                                             }}</span
                                         >
                                     </td>
@@ -349,7 +380,7 @@ async function shareResult(detailUpah: DetailUpah) {
                     </p>
                 </div>
                 <div
-                    v-else-if="detailUpahs.length"
+                    v-else-if="page.detailUpahs.length"
                     class="rounded-2xl border border-stone-200 bg-white px-6 py-12 text-center shadow-sm"
                 >
                     <span

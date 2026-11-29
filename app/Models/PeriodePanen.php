@@ -61,6 +61,12 @@ class PeriodePanen extends Model
      */
     public function hitungUpahKg(): float
     {
+        $detailUpahKg = $this->detailUpahs()->where('metode_pembayaran', 'kg');
+
+        if ($detailUpahKg->exists()) {
+            return (float) $detailUpahKg->sum('total_upah');
+        }
+
         return $this->totalBeratKg() * (float) $this->tarif_kg;
     }
 
@@ -70,7 +76,12 @@ class PeriodePanen extends Model
      */
     public function hitungUpahHarian(): float
     {
-        return (float) $this->detailUpahs()->sum('upah_harian');
+        return (float) $this->detailUpahs()->where('metode_pembayaran', 'harian')->sum('total_upah');
+    }
+
+    public function hitungUpahJam(): float
+    {
+        return (float) $this->detailUpahs()->where('metode_pembayaran', 'jam')->sum('total_upah');
     }
 
     /**
@@ -86,9 +97,11 @@ class PeriodePanen extends Model
      */
     public function totalBiaya(): float
     {
-        $upah = $this->metode_pembayaran === 'kg'
-            ? $this->hitungUpahKg()
-            : $this->hitungUpahHarian();
+        $upah = match ($this->metode_pembayaran) {
+            'kg' => $this->hitungUpahKg(),
+            'jam' => $this->hitungUpahJam(),
+            default => $this->hitungUpahHarian(),
+        };
 
         return $upah + $this->totalBiayaOperasional();
     }

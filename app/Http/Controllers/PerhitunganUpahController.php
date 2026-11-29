@@ -33,6 +33,7 @@ class PerhitunganUpahController extends Controller
                     'total_berat_kg' => $p->totalBeratKg(),
                     'upah_kg' => $p->hitungUpahKg(),
                     'upah_harian' => $p->hitungUpahHarian(),
+                    'upah_jam' => $p->hitungUpahJam(),
                     'total_operasional' => $p->totalBiayaOperasional(),
                     'selisih' => $p->selisih(),
                 ];
@@ -47,7 +48,7 @@ class PerhitunganUpahController extends Controller
     {
         $validated = $request->validate([
             'periode_panen_id' => 'required|exists:periode_panen,id',
-            'metode_pembayaran' => 'required|in:kg,harian',
+            'metode_pembayaran' => 'required|in:kg,jam,harian',
         ]);
 
         /** @var PeriodePanen $periode */
@@ -56,8 +57,14 @@ class PerhitunganUpahController extends Controller
 
         $upahKg = $periode->hitungUpahKg();
         $upahHarian = $periode->hitungUpahHarian();
+        $upahJam = $periode->hitungUpahJam();
         $operasional = $periode->totalBiayaOperasional();
-        $totalBiaya = ($validated['metode_pembayaran'] === 'kg' ? $upahKg : $upahHarian) + $operasional;
+        $totalUpah = match ($validated['metode_pembayaran']) {
+            'kg' => $upahKg,
+            'jam' => $upahJam,
+            default => $upahHarian,
+        };
+        $totalBiaya = $totalUpah + $operasional;
 
         PerhitunganUpah::updateOrCreate(
             ['periode_panen_id' => $validated['periode_panen_id']],
@@ -65,6 +72,7 @@ class PerhitunganUpahController extends Controller
                 'metode_pembayaran' => $validated['metode_pembayaran'],
                 'total_kg' => $upahKg,
                 'total_harian' => $upahHarian,
+                'total_jam' => $upahJam,
                 'total_operasional' => $operasional,
                 'total_biaya' => $totalBiaya,
                 'selisih' => $upahHarian - $upahKg,

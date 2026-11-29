@@ -3,9 +3,10 @@ import { Head, Link } from '@inertiajs/vue3';
 
 interface PerhitunganUpah {
     id: number;
-    metode_pembayaran: 'kg' | 'harian';
+    metode_pembayaran: 'kg' | 'jam' | 'harian';
     total_kg: string | null;
     total_harian: string | null;
+    total_jam: string | null;
     total_operasional: string | null;
     total_biaya: string | null;
     selisih: string | null;
@@ -74,7 +75,9 @@ function formatRupiah(value: string | null) {
                                 :class="
                                     p.metode_pembayaran === 'kg'
                                         ? 'bg-green-100 text-green-700'
-                                        : 'bg-blue-100 text-blue-700'
+                                        : p.metode_pembayaran === 'jam'
+                                          ? 'bg-amber-100 text-amber-800'
+                                          : 'bg-blue-100 text-blue-700'
                                 "
                                 class="rounded-full px-3 py-0.5 text-xs font-semibold"
                             >
@@ -82,7 +85,9 @@ function formatRupiah(value: string | null) {
                                 {{
                                     p.metode_pembayaran === 'kg'
                                         ? 'Per Kg'
-                                        : 'Harian'
+                                        : p.metode_pembayaran === 'jam'
+                                          ? 'Per Jam'
+                                          : 'Harian'
                                 }}
                             </span>
                             <Link
@@ -109,6 +114,14 @@ function formatRupiah(value: string | null) {
                             <p class="text-xs text-gray-500">Upah Harian</p>
                             <p class="font-bold text-blue-700">
                                 {{ formatRupiah(p.total_harian) }}
+                            </p>
+                        </div>
+                        <div
+                            class="inline-flex min-h-10 items-center justify-center rounded-xl bg-amber-50 p-3"
+                        >
+                            <p class="text-xs text-gray-500">Upah Per Jam</p>
+                            <p class="font-bold text-amber-800">
+                                {{ formatRupiah(p.total_jam) }}
                             </p>
                         </div>
                         <div
