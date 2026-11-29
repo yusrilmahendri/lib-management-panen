@@ -218,13 +218,39 @@ function matchesSearch(
                                             <Link
                                                 :href="`/blok-kebun/${blok.id}/edit`"
                                                 class="inline-flex min-h-9 items-center rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
-                                                >Edit</Link
+                                                ><svg
+                                                    class="mr-1.5 h-3.5 w-3.5 shrink-0"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.8"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="m16.862 4.487 2.651 2.651M7.5 20.25l4.575-.915L20.25 11.16a2.121 2.121 0 0 0-3-3L9.075 16.335 7.5 20.25Z"
+                                                    /></svg
+                                                ><span>Edit</span></Link
                                             ><Link
                                                 :href="`/blok-kebun/${blok.id}`"
                                                 method="delete"
                                                 as="button"
                                                 class="inline-flex min-h-9 items-center rounded-lg px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
-                                                >Hapus</Link
+                                                ><svg
+                                                    class="mr-1.5 h-3.5 w-3.5 shrink-0"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="1.8"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="M6 7h12m-10 0 .6 12h6.8L16 7M9 7V4.5h6V7m-4 3v5m2-5v5"
+                                                    /></svg
+                                                ><span>Hapus</span></Link
                                             >
                                         </div>
                                     </td>

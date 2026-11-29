@@ -94,8 +94,21 @@ function formatRupiah(value: string | null) {
                                 :href="`/perhitungan-upah/${p.id}`"
                                 method="delete"
                                 as="button"
-                                class="text-xs text-red-500 hover:underline"
-                                >Hapus</Link
+                                class="inline-flex items-center rounded-lg px-2 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 hover:text-rose-800"
+                                ><svg
+                                    class="mr-1.5 h-3.5 w-3.5 shrink-0"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M6 7h12m-10 0 .6 12h6.8L16 7M9 7V4.5h6V7m-4 3v5m2-5v5"
+                                    /></svg
+                                ><span>Hapus</span></Link
                             >
                         </div>
                     </div>
