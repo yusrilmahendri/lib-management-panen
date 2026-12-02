@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/utils';
 import { computed, ref } from 'vue';
 
 interface BiayaOperasional {
@@ -21,7 +22,7 @@ const filteredBiayaOperasionals = computed(() =>
             search.value,
             b.kategori,
             b.periode_panen?.nama,
-            b.periode_panen?.tanggal_mulai,
+            formatDate(b.periode_panen?.tanggal_mulai),
             b.jumlah,
         ),
     ),
@@ -246,7 +247,9 @@ const kategoriIcon: Record<string, string> = {
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span class="text-stone-600">{{
                                             b.periode_panen?.nama ??
-                                            b.periode_panen?.tanggal_mulai ??
+                                            formatDate(
+                                                b.periode_panen?.tanggal_mulai,
+                                            ) ??
                                             '—'
                                         }}</span>
                                     </td>

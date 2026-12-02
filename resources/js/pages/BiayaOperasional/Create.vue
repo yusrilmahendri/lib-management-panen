@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/utils';
 
 interface PeriodePanen {
     id: number;
@@ -57,7 +58,7 @@ function submit() {
                             :key="p.id"
                             :value="p.id"
                         >
-                            {{ p.nama ?? p.tanggal_mulai }}
+                            {{ p.nama ?? formatDate(p.tanggal_mulai) }}
                         </option>
                     </select>
                     <p

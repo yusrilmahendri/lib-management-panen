@@ -20,7 +20,7 @@ class SharedUpahController extends Controller
         return Inertia::render('DetailUpah/Shared', [
             'pekerja' => $detailUpah->pekerja?->nama,
             'periode' => $detailUpah->periodePanen?->nama
-                ?? $detailUpah->periodePanen?->tanggal_mulai?->format('d M Y'),
+                ?? $detailUpah->periodePanen?->tanggal_mulai?->format('d/m/Y'),
             'tonasePanen' => (float) $tonasePanen,
             'gaji' => (float) $detailUpah->total_upah,
         ]);

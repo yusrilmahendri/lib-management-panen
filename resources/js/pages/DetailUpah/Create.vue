@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { store } from '@/actions/App/Http/Controllers/DetailUpahController';
+import { formatDate } from '@/lib/utils';
 import { computed, ref } from 'vue';
 
 interface Pekerja {
@@ -146,7 +147,10 @@ function submit(): void {
                                 :key="periode.id"
                                 :value="periode.id"
                             >
-                                {{ periode.nama ?? periode.tanggal_mulai }}
+                                {{
+                                    periode.nama ??
+                                    formatDate(periode.tanggal_mulai)
+                                }}
                             </option>
                         </select>
                         <p

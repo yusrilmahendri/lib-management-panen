@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { store } from '@/actions/App/Http/Controllers/PerhitunganUpahController';
 import { create as createDetailUpah } from '@/routes/detail-upah';
+import { formatDate } from '@/lib/utils';
 import { computed } from 'vue';
 
 interface PeriodePanenOption {
@@ -100,7 +101,7 @@ function submit() {
                             :key="p.id"
                             :value="p.id"
                         >
-                            {{ p.nama ?? p.tanggal_mulai }}
+                            {{ p.nama ?? formatDate(p.tanggal_mulai) }}
                         </option>
                     </select>
                 </div>

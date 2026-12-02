@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/utils';
 
 interface PerhitunganUpah {
     id: number;
@@ -66,7 +67,7 @@ function formatRupiah(value: string | null) {
                         <h2 class="font-semibold text-gray-800">
                             {{
                                 p.periode_panen?.nama ??
-                                p.periode_panen?.tanggal_mulai ??
+                                formatDate(p.periode_panen?.tanggal_mulai) ??
                                 '-'
                             }}
                         </h2>

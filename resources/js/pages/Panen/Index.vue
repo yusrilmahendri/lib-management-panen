@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/utils';
 import { computed, ref } from 'vue';
 
 interface Panen {
@@ -21,7 +22,7 @@ const filteredPanens = computed(() =>
             search.value,
             p.blok_kebun?.nama,
             p.periode_panen?.nama,
-            p.periode_panen?.tanggal_mulai,
+            formatDate(p.periode_panen?.tanggal_mulai),
             p.berat,
         ),
     ),
@@ -235,7 +236,9 @@ function formatKg(value: string) {
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span class="text-stone-600">{{
                                             p.periode_panen?.nama ??
-                                            p.periode_panen?.tanggal_mulai ??
+                                            formatDate(
+                                                p.periode_panen?.tanggal_mulai,
+                                            ) ??
                                             '—'
                                         }}</span>
                                     </td>

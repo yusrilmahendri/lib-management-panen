@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/utils';
 import { computed, ref } from 'vue';
 
 interface PeriodePanen {
@@ -19,8 +20,8 @@ const filteredPeriodePanens = computed(() =>
         matchesSearch(
             search.value,
             p.nama,
-            p.tanggal_mulai,
-            p.tanggal_selesai,
+            formatDate(p.tanggal_mulai),
+            formatDate(p.tanggal_selesai),
             p.metode_pembayaran,
             p.tarif_kg,
             p.tarif_harian,
@@ -239,9 +240,13 @@ function formatRupiah(value: string | null) {
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span class="text-stone-600"
-                                            >{{ p.tanggal_mulai }} –
+                                            >{{ formatDate(p.tanggal_mulai) }} –
                                             {{
-                                                p.tanggal_selesai ?? 'Berjalan'
+                                                p.tanggal_selesai
+                                                    ? formatDate(
+                                                          p.tanggal_selesai,
+                                                      )
+                                                    : 'Berjalan'
                                             }}</span
                                         >
                                     </td>

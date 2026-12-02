@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { formatDate } from '@/lib/utils';
 import { computed, ref } from 'vue';
 
 interface DetailUpah {
@@ -32,7 +33,7 @@ const filteredDetailUpahs = computed(() =>
             search.value,
             d.pekerja?.nama,
             d.periode_panen?.nama,
-            d.periode_panen?.tanggal_mulai,
+            formatDate(d.periode_panen?.tanggal_mulai),
             metodeLabel(d.metode_pembayaran),
             detailLabel(d),
             d.total_upah,
@@ -326,7 +327,9 @@ async function shareResult(detailUpah: DetailUpah) {
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span class="text-stone-600">{{
                                             d.periode_panen?.nama ??
-                                            d.periode_panen?.tanggal_mulai ??
+                                            formatDate(
+                                                d.periode_panen?.tanggal_mulai,
+                                            ) ??
                                             '—'
                                         }}</span>
                                     </td>
