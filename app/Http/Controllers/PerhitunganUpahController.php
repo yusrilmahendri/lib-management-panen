@@ -4,21 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Models\PerhitunganUpah;
 use App\Models\PeriodePanen;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class PerhitunganUpahController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
         $perhitungans = PerhitunganUpah::with('periodePanen')
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return Inertia::render('PerhitunganUpah/Index', ['perhitungans' => $perhitungans]);
+        return Inertia::render('PerhitunganUpah/Index', ['perhitungans' => $perhitungans, 'laporan' => PeriodePanen::laporan(withBlocks: true)]);
     }
 
-    public function create()
+    public function create(): Response
     {
         $periodePanens = PeriodePanen::with(['panens', 'detailUpahs', 'biayaOperasionals'])
             ->orderBy('tanggal_mulai', 'desc')
@@ -44,7 +46,7 @@ class PerhitunganUpahController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'periode_panen_id' => 'required|exists:periode_panen,id',
@@ -82,7 +84,7 @@ class PerhitunganUpahController extends Controller
         return redirect()->route('perhitungan-upah.index');
     }
 
-    public function destroy(PerhitunganUpah $perhitunganUpah)
+    public function destroy(PerhitunganUpah $perhitunganUpah): RedirectResponse
     {
         $perhitunganUpah->delete();
 

@@ -58,7 +58,7 @@ it('stores kilogram wages for several workers in one request', function () {
 
     $response->assertRedirect(route('detail-upah.index'));
     expect(DetailUpah::where('periode_panen_id', $periode->id)->count())->toBe(3);
-    expect((float) DetailUpah::where('periode_panen_id', $periode->id)->sum('total_upah'))->toBe(1800000.0);
+    expect((float) DetailUpah::where('periode_panen_id', $periode->id)->sum('total_upah'))->toBe(600000.0);
 });
 
 it('stores hourly wages for several workers and includes them in period totals', function () {

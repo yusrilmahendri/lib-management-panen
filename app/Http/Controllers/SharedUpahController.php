@@ -15,11 +15,11 @@ class SharedUpahController extends Controller
             'periodePanen:id,nama,tanggal_mulai',
         ]);
 
-        $tonasePanen = $detailUpah->periodePanen?->panens()->sum('berat') ?? 0;
+        $tonasePanen = $detailUpah->periodePanen?->totalBeratKg() ?? 0;
 
         return Inertia::render('DetailUpah/Shared', [
             'pekerja' => $detailUpah->pekerja?->nama,
-            'periode' => $detailUpah->periodePanen?->nama
+            'periode' => $detailUpah->periodePanen->nama
                 ?? $detailUpah->periodePanen?->tanggal_mulai?->format('d/m/Y'),
             'tonasePanen' => (float) $tonasePanen,
             'gaji' => (float) $detailUpah->total_upah,

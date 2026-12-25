@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { formatDate } from '@/lib/utils';
+import { formatDate, kg, rupiah } from '@/lib/utils';
 
 interface PerhitunganUpah {
     id: number;
@@ -18,7 +18,26 @@ interface PerhitunganUpah {
     } | null;
 }
 
-defineProps<{ perhitungans: PerhitunganUpah[] }>();
+defineProps<{
+    laporan: {
+        id: number;
+        nama: string;
+        produksi: number;
+        pendapatan: number;
+        upah: number;
+        operasional: number;
+        biaya: number;
+        laba: number;
+        blok: {
+            nama: string;
+            berat: number;
+            pendapatan: number;
+            belum_berat: number;
+            belum_pendapatan: number;
+        }[];
+    }[];
+    perhitungans: PerhitunganUpah[];
+}>();
 
 function formatRupiah(value: string | null) {
     if (!value) return '-';
@@ -31,10 +50,11 @@ function formatRupiah(value: string | null) {
 </script>
 
 <template>
-    <Head title="Riwayat Perhitungan Upah" />
     <div
         class="min-h-screen bg-gradient-to-br from-stone-50 via-emerald-50/40 to-stone-100 px-4 py-6 sm:px-6 lg:px-8"
     >
+        <Head title="Laba Rugi per Periode" />
+
         <div class="mx-auto max-w-6xl">
             <div
                 class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
@@ -42,7 +62,7 @@ function formatRupiah(value: string | null) {
                 <h1
                     class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"
                 >
-                    Riwayat Perhitungan Upah
+                    Laba Rugi per Periode
                 </h1>
                 <div class="flex gap-2">
                     <Link
@@ -57,6 +77,80 @@ function formatRupiah(value: string | null) {
                     >
                 </div>
             </div>
+            <section class="mb-8 grid gap-4 md:grid-cols-2">
+                <article
+                    v-for="r in laporan"
+                    :key="r.id"
+                    class="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm"
+                >
+                    <h2 class="mb-3 font-bold text-emerald-900">
+                        {{ r.nama }} · {{ kg(r.produksi) }}
+                    </h2>
+                    <dl
+                        class="grid grid-cols-[1fr_auto] gap-2 text-sm [&_dd]:text-right"
+                    >
+                        <dt>Pendapatan dikonfirmasi</dt>
+                        <dd>{{ rupiah(r.pendapatan) }}</dd>
+                        <dt>Upah semua metode</dt>
+                        <dd>{{ rupiah(r.upah) }}</dd>
+                        <dt>Operasional</dt>
+                        <dd>{{ rupiah(r.operasional) }}</dd>
+                        <dt>Total biaya</dt>
+                        <dd>{{ rupiah(r.biaya) }}</dd>
+                        <dt class="font-bold">Laba bersih</dt>
+                        <dd
+                            class="font-bold"
+                            :class="
+                                r.laba < 0
+                                    ? 'text-rose-700'
+                                    : 'text-emerald-800'
+                            "
+                        >
+                            {{ rupiah(r.laba) }}
+                        </dd>
+                    </dl>
+                    <details
+                        v-if="r.blok.length"
+                        class="mt-4 border-t border-stone-200 pt-3 text-sm"
+                    >
+                        <summary
+                            class="cursor-pointer font-semibold text-emerald-800"
+                        >
+                            Rincian per blok
+                        </summary>
+                        <div v-for="(b, i) in r.blok" :key="i" class="mt-3">
+                            <strong>{{ b.nama }}</strong>
+                            <p>
+                                {{
+                                    b.berat || !b.belum_berat ? kg(b.berat) : ''
+                                }}
+                                <span
+                                    v-if="b.belum_berat"
+                                    class="text-amber-800"
+                                    >Berat belum teralokasi ·
+                                    {{ b.belum_berat }} nota</span
+                                >
+                            </p>
+                            <p>
+                                {{
+                                    b.pendapatan || !b.belum_pendapatan
+                                        ? rupiah(b.pendapatan)
+                                        : ''
+                                }}
+                                <span
+                                    v-if="b.belum_pendapatan"
+                                    class="text-amber-800"
+                                    >Pendapatan belum teralokasi ·
+                                    {{ b.belum_pendapatan }} nota</span
+                                >
+                            </p>
+                        </div>
+                    </details>
+                </article>
+            </section>
+            <h2 class="mb-4 text-xl font-bold">
+                Riwayat simulasi upah saat disimpan
+            </h2>
             <div class="space-y-4">
                 <div
                     v-for="p in perhitungans"
@@ -152,7 +246,7 @@ function formatRupiah(value: string | null) {
                             class="inline-flex min-h-10 items-center justify-center rounded-xl bg-stone-50 p-3"
                         >
                             <p class="text-xs text-gray-500">
-                                Total Biaya Aktual
+                                Biaya metode terpilih
                             </p>
                             <p class="font-bold text-gray-800">
                                 {{ formatRupiah(p.total_biaya) }}

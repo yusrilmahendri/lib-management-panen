@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\BiayaOperasional;
+use App\Models\BlokKebun;
+use Inertia\Response;
+use Illuminate\Http\RedirectResponse;
 use App\Models\PeriodePanen;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class BiayaOperasionalController extends Controller
 {
-    public function index()
+    public function index():Response
     {
         $biayas = BiayaOperasional::with('periodePanen')
             ->orderBy('created_at', 'desc')
@@ -18,48 +21,53 @@ class BiayaOperasionalController extends Controller
         return Inertia::render('BiayaOperasional/Index', ['biayas' => $biayas]);
     }
 
-    public function create()
+    public function create():Response
     {
-        return Inertia::render('BiayaOperasional/Create', [
-            'periodePanens' => PeriodePanen::orderBy('tanggal_mulai', 'desc')->get(),
-            'kategoriOptions' => ['bensin', 'kue', 'loader', 'lain-lain'],
+        return $this->form();
+    }
+
+    public function edit(BiayaOperasional $biayaOperasional):Response
+    {
+        return $this->form($biayaOperasional);
+    }
+
+    private function form(?BiayaOperasional $biaya=null):Response
+    {
+        return Inertia::render('BiayaOperasional/Create',[
+            'biaya'=>$biaya,
+            'periodePanens'=>PeriodePanen::latest('tanggal_mulai')->get(),
+            'bloks'=>BlokKebun::orderBy('nama')->get(['id','nama']),
+            'kategoriOptions'=>array_values(array_unique(['bensin','kue','loader','lain-lain',...($biaya?[$biaya->kategori]:[])])),
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request):RedirectResponse
     {
-        $validated = $request->validate([
-            'periode_panen_id' => 'required|exists:periode_panen,id',
-            'kategori' => 'required|string|max:100',
-            'jumlah' => 'required|numeric|min:0',
-        ]);
-        BiayaOperasional::create($validated);
-
-        return redirect()->route('biaya-operasional.index');
+        return $this->save($request,new BiayaOperasional);
     }
 
-    public function edit(BiayaOperasional $biayaOperasional)
+    public function update(Request $request,BiayaOperasional $biayaOperasional):RedirectResponse
     {
-        return Inertia::render('BiayaOperasional/Edit', [
-            'biaya' => $biayaOperasional,
-            'periodePanens' => PeriodePanen::orderBy('tanggal_mulai', 'desc')->get(),
-            'kategoriOptions' => ['bensin', 'kue', 'loader', 'lain-lain'],
-        ]);
+        return $this->save($request,$biayaOperasional);
     }
 
-    public function update(Request $request, BiayaOperasional $biayaOperasional)
+    private function save(Request $request,BiayaOperasional $biaya):RedirectResponse
     {
-        $validated = $request->validate([
-            'periode_panen_id' => 'required|exists:periode_panen,id',
-            'kategori' => 'required|string|max:100',
-            'jumlah' => 'required|numeric|min:0',
+        $data=$request->validate([
+            'periode_panen_id'=>'required|integer|exists:periode_panen,id',
+            'tanggal'=>'nullable|date_format:Y-m-d',
+            'blok_kebun_id'=>'nullable|integer|exists:blok_kebun,id',
+            'kategori'=>'required|string|max:100',
+            'jumlah'=>'required|decimal:0,2|min:0|max:9999999999999',
         ]);
-        $biayaOperasional->update($validated);
-
-        return redirect()->route('biaya-operasional.index');
+        if(isset($data['tanggal'])){
+            PeriodePanen::findOrFail((int)$data['periode_panen_id'])->validasiTanggal($data['tanggal'],'tanggal');
+        }
+        $biaya->fill($data)->save();
+        return to_route('biaya-operasional.index');
     }
 
-    public function destroy(BiayaOperasional $biayaOperasional)
+    public function destroy(BiayaOperasional $biayaOperasional):RedirectResponse
     {
         $biayaOperasional->delete();
 

@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Route;
 // Dashboard (root URL)
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
+Route::get('/dashboard/export/{report}/{format}', [DashboardController::class, 'download'])
+    ->whereIn('report',['periode','produksi','nota','upah','biaya','laba'])
+    ->whereIn('format',['xlsx','pdf'])->name('dashboard.download');
+
 // Blok Kebun
 Route::resource('blok-kebun', BlokKebunController::class);
 

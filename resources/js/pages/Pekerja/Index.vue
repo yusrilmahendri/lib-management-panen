@@ -33,8 +33,9 @@ function matchesSearch(
 </script>
 
 <template>
-    <Head title="Data Pekerja" />
     <main class="min-h-screen bg-[#f4f7f1] px-4 py-6 sm:px-6 sm:py-10">
+        <Head title="Data Pekerja" />
+
         <div class="mx-auto max-w-6xl">
             <Link
                 href="/"
@@ -89,6 +90,13 @@ function matchesSearch(
                     </div>
                 </div>
             </header>
+            <p
+                v-if="$page.props.errors?.hapus"
+                role="alert"
+                class="mb-4 rounded-xl bg-rose-50 p-4 text-rose-700"
+            >
+                {{ $page.props.errors.hapus }}
+            </p>
             <section aria-label="Daftar Data Pekerja">
                 <div
                     class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"

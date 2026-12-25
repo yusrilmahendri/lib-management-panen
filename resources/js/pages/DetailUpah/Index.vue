@@ -1,9 +1,20 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { formatDate } from '@/lib/utils';
+import { edit, destroy, create } from '@/routes/detail-upah';
+import { formatDate, rupiah, kg, type Pilihan } from '@/lib/utils';
 import { computed, ref } from 'vue';
 
 interface DetailUpah {
+    bobot: string | null;
+    kelompok: {
+        id: number;
+        tugas: string | null;
+        panen_id: number | null;
+        panen: { nomor: string | null } | null;
+        tanggal: string;
+        bloks: Pilihan[];
+        berat: string;
+    } | null;
     id: number;
     metode_pembayaran: 'kg' | 'jam' | 'harian';
     hari_kerja: number;
@@ -27,26 +38,100 @@ const page = defineProps<{
     detailUpahs: DetailUpah[];
     flash: { success?: string };
 }>();
+function confirmDelete() {
+    return window.confirm('Hapus semua upah pekerja di kelompok ini?');
+}
+const period = ref(0);
+const day = ref('');
+const block = ref(0);
+const group = ref(0);
+const worker = ref(0);
+const workers = computed(() =>
+    Array.from(
+        new Map(
+            page.detailUpahs.map((d) => [d.pekerja?.id, d.pekerja]),
+        ).values(),
+    ).filter((p) => p !== null),
+);
+const periods = computed(() =>
+    Array.from(
+        new Map(
+            page.detailUpahs.map((d) => [d.periode_panen?.id, d.periode_panen]),
+        ).values(),
+    ).filter((p) => p !== null),
+);
+const groups = computed(() =>
+    Array.from(
+        new Map(
+            page.detailUpahs
+                .filter((d) => d.kelompok)
+                .map((d) => [d.kelompok!.id, d.kelompok!]),
+        ).values(),
+    ),
+);
+const blocks = computed(() =>
+    Array.from(
+        new Map(
+            groups.value.flatMap((g) => g.bloks).map((b) => [b.id, b]),
+        ).values(),
+    ),
+);
 const filteredDetailUpahs = computed(() =>
-    page.detailUpahs.filter((d) =>
-        matchesSearch(
-            search.value,
-            d.pekerja?.nama,
-            d.periode_panen?.nama,
-            formatDate(d.periode_panen?.tanggal_mulai),
-            metodeLabel(d.metode_pembayaran),
-            detailLabel(d),
-            d.total_upah,
-        ),
+    page.detailUpahs.filter(
+        (d) =>
+            (!worker.value || d.pekerja?.id === worker.value) &&
+            (!period.value || d.periode_panen?.id === period.value) &&
+            (!day.value || d.kelompok?.tanggal === day.value) &&
+            (!block.value ||
+                d.kelompok?.bloks.some((b) => b.id === block.value)) &&
+            (!group.value || d.kelompok?.id === group.value) &&
+            matchesSearch(
+                search.value,
+                d.pekerja?.nama,
+                d.kelompok?.tugas,
+                d.kelompok?.bloks.map((b) => b.nama).join(' '),
+                d.kelompok?.tanggal,
+                d.periode_panen?.nama,
+                formatDate(d.periode_panen?.tanggal_mulai),
+                metodeLabel(d.metode_pembayaran),
+                detailLabel(d),
+                d.total_upah,
+            ),
     ),
 );
 
+const recap = computed(() => {
+    const rows = new Map<
+        number,
+        { name: string; hours: number; amount: number }
+    >();
+    for (const d of filteredDetailUpahs.value) {
+        if (!d.pekerja) continue;
+        const row = rows.get(d.pekerja.id) ?? {
+            name: d.pekerja.nama,
+            hours: 0,
+            amount: 0,
+        };
+        row.hours += Number(d.jumlah_jam);
+        row.amount += Number(d.total_upah);
+        rows.set(d.pekerja.id, row);
+    }
+    return Array.from(rows.values());
+});
 function metodeLabel(metode: DetailUpah['metode_pembayaran']): string {
     return { kg: 'Per kilogram', jam: 'Per jam', harian: 'Harian' }[metode];
 }
 
 function detailLabel(detail: DetailUpah): string {
     if (detail.metode_pembayaran === 'kg') {
+        if (detail.kelompok)
+            return (
+                kg(detail.kelompok.berat) +
+                ' bersama × ' +
+                rupiah(detail.tarif_per_kg ?? 0) +
+                '/kg · Bobot ' +
+                Number(detail.bobot)
+            );
         return `${detail.jumlah_kg ?? 0} kg × ${formatRupiah(detail.tarif_per_kg ?? '0')}/kg`;
     }
 
@@ -115,8 +200,9 @@ async function shareResult(detailUpah: DetailUpah) {
 </script>
 
 <template>
-    <Head title="Detail Upah" />
     <main class="min-h-screen bg-[#f4f7f1] px-4 py-6 sm:px-6 sm:py-10">
+        <Head title="Detail Upah" />
+
         <div class="mx-auto max-w-6xl">
             <Link
                 href="/"
@@ -159,7 +245,7 @@ async function shareResult(detailUpah: DetailUpah) {
                             >
                         </div>
                         <Link
-                            href="/detail-upah/create"
+                            :href="create()"
                             class="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-lime-300 px-5 py-3 text-sm font-bold text-emerald-950 shadow-lg shadow-black/10 transition hover:bg-lime-200"
                             ><span
                                 class="text-lg leading-none"
@@ -178,6 +264,87 @@ async function shareResult(detailUpah: DetailUpah) {
             >
                 {{ shareFeedback }}
             </div>
+            <section class="mb-6 rounded-3xl bg-white p-5 shadow-sm">
+                <h2 class="text-xl font-bold text-emerald-950">Rekap upah</h2>
+                <div
+                    class="my-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5 [&_input]:w-full [&_input]:rounded-xl [&_input]:border [&_input]:p-2 [&_select]:w-full [&_select]:rounded-xl [&_select]:border [&_select]:p-2"
+                >
+                    <label
+                        >Periode<select v-model="period">
+                            <option :value="0">Semua periode</option>
+                            <option
+                                v-for="p in periods"
+                                :key="p.id"
+                                :value="p.id"
+                            >
+                                {{ p.nama ?? formatDate(p.tanggal_mulai) }}
+                            </option>
+                        </select></label
+                    >
+                    <label
+                        >Tanggal kerja<input v-model="day" type="date"
+                    /></label>
+                    <label
+                        >Kelompok<select v-model="group">
+                            <option :value="0">Semua kelompok</option>
+                            <option
+                                v-for="g in groups"
+                                :key="g.id"
+                                :value="g.id"
+                            >
+                                #{{ g.id }} {{ g.tugas }} ·
+                                {{ formatDate(g.tanggal) }}
+                            </option>
+                        </select></label
+                    >
+                    <label
+                        >Blok<select v-model="block">
+                            <option :value="0">Semua blok</option>
+                            <option
+                                v-for="b in blocks"
+                                :key="b.id"
+                                :value="b.id"
+                            >
+                                {{ b.nama }}
+                            </option>
+                        </select></label
+                    ><label
+                        >Pekerja<select v-model="worker">
+                            <option :value="0">Semua pekerja</option>
+                            <option
+                                v-for="w in workers"
+                                :key="w.id"
+                                :value="w.id"
+                            >
+                                {{ w.nama }}
+                            </option>
+                        </select></label
+                    >
+                </div>
+                <p v-if="block" class="text-sm text-amber-800">
+                    Menampilkan upah penuh kelompok yang melibatkan blok ini.
+                    Jangan jumlahkan antarblok.
+                </p>
+                <div
+                    v-for="(row, i) in recap"
+                    :key="i"
+                    class="grid grid-cols-3 gap-2 border-b border-stone-100 py-2 text-sm"
+                >
+                    <strong>{{ row.name }}</strong
+                    ><span>{{ row.hours.toLocaleString('id-ID') }} jam</span
+                    ><span class="text-right">{{ rupiah(row.amount) }}</span>
+                </div>
+                <p class="mt-3 text-right font-bold text-emerald-900">
+                    Total ·
+                    {{
+                        recap
+                            .reduce((sum, r) => sum + r.hours, 0)
+                            .toLocaleString('id-ID')
+                    }}
+                    jam ·
+                    {{ rupiah(recap.reduce((sum, r) => sum + r.amount, 0)) }}
+                </p>
+            </section>
             <section aria-label="Daftar Detail Upah">
                 <div
                     class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
@@ -332,6 +499,28 @@ async function shareResult(detailUpah: DetailUpah) {
                                             ) ??
                                             '—'
                                         }}</span>
+                                        <div v-if="d.kelompok">
+                                            {{ formatDate(d.kelompok.tanggal) }}
+                                            · Kelompok #{{ d.kelompok.id }}
+                                            {{ d.kelompok.tugas }}
+                                            <p>
+                                                {{
+                                                    d.kelompok.bloks
+                                                        .map((b) => b.nama)
+                                                        .join(', ')
+                                                }}
+                                                <span
+                                                    v-if="d.kelompok.panen_id"
+                                                >
+                                                    · Nota
+                                                    {{
+                                                        d.kelompok.panen
+                                                            ?.nomor ??
+                                                        d.kelompok.panen_id
+                                                    }}</span
+                                                >
+                                            </p>
+                                        </div>
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span class="text-stone-600">{{
@@ -354,7 +543,7 @@ async function shareResult(detailUpah: DetailUpah) {
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <div class="flex items-center gap-2">
                                             <Link
-                                                :href="`/detail-upah/${d.id}/edit`"
+                                                :href="edit(d.id)"
                                                 class="inline-flex min-h-9 items-center rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
                                                 ><svg
                                                     class="mr-1.5 h-3.5 w-3.5 shrink-0"
@@ -369,7 +558,11 @@ async function shareResult(detailUpah: DetailUpah) {
                                                         stroke-linejoin="round"
                                                         d="m16.862 4.487 2.651 2.651M7.5 20.25l4.575-.915L20.25 11.16a2.121 2.121 0 0 0-3-3L9.075 16.335 7.5 20.25Z"
                                                     /></svg
-                                                ><span>Edit</span></Link
+                                                ><span>{{
+                                                    d.kelompok
+                                                        ? 'Edit kelompok'
+                                                        : 'Edit'
+                                                }}</span></Link
                                             ><button
                                                 type="button"
                                                 class="inline-flex min-h-9 items-center rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800 transition hover:bg-sky-100"
@@ -377,7 +570,12 @@ async function shareResult(detailUpah: DetailUpah) {
                                             >
                                                 Bagikan</button
                                             ><Link
-                                                :href="`/detail-upah/${d.id}`"
+                                                :href="destroy.url(d.id)"
+                                                :on-before="
+                                                    () =>
+                                                        !d.kelompok ||
+                                                        confirmDelete()
+                                                "
                                                 method="delete"
                                                 as="button"
                                                 class="inline-flex min-h-9 items-center rounded-lg px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
@@ -394,7 +592,11 @@ async function shareResult(detailUpah: DetailUpah) {
                                                         stroke-linejoin="round"
                                                         d="M6 7h12m-10 0 .6 12h6.8L16 7M9 7V4.5h6V7m-4 3v5m2-5v5"
                                                     /></svg
-                                                ><span>Hapus</span></Link
+                                                ><span>{{
+                                                    d.kelompok
+                                                        ? 'Hapus kelompok'
+                                                        : 'Hapus'
+                                                }}</span></Link
                                             >
                                         </div>
                                     </td>
@@ -449,7 +651,7 @@ async function shareResult(detailUpah: DetailUpah) {
                         Tambahkan data untuk mulai mengelola aktivitas kebun.
                     </p>
                     <Link
-                        href="/detail-upah/create"
+                        :href="create()"
                         class="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
                         >Tambah upah
                         <span class="ml-2" aria-hidden="true">→</span></Link

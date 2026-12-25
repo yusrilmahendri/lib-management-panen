@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { formatDate } from '@/lib/utils';
+import { create, edit, destroy, show } from '@/routes/panen';
+import { formatDate, type Nota, kg, rupiah } from '@/lib/utils';
 import { computed, ref } from 'vue';
 
-interface Panen {
-    id: number;
-    berat: string;
-    blok_kebun: { id: number; nama: string } | null;
+interface Panen extends Nota {
+    sistem: number | null;
+    selisih: number | null;
+    alokasi: Record<number, { pendapatan: number | null }>;
     periode_panen: {
         id: number;
         nama: string | null;
@@ -20,7 +21,10 @@ const filteredPanens = computed(() =>
     props.panens.filter((p) =>
         matchesSearch(
             search.value,
-            p.blok_kebun?.nama,
+            p.bloks.map((b) => b.nama).join(' '),
+            p.nomor,
+            p.tanggal,
+            p.catatan,
             p.periode_panen?.nama,
             formatDate(p.periode_panen?.tanggal_mulai),
             p.berat,
@@ -43,15 +47,12 @@ function matchesSearch(
         )
     );
 }
-
-function formatKg(value: string) {
-    return parseFloat(value).toLocaleString('id-ID') + ' kg';
-}
 </script>
 
 <template>
-    <Head title="Data Panen" />
     <main class="min-h-screen bg-[#f4f7f1] px-4 py-6 sm:px-6 sm:py-10">
+        <Head title="Data Panen" />
+
         <div class="mx-auto max-w-6xl">
             <Link
                 href="/"
@@ -94,7 +95,7 @@ function formatKg(value: string) {
                             >
                         </div>
                         <Link
-                            href="/panen/create"
+                            :href="create()"
                             class="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-lime-300 px-5 py-3 text-sm font-bold text-emerald-950 shadow-lg shadow-black/10 transition hover:bg-lime-200"
                             ><span
                                 class="text-lg leading-none"
@@ -106,6 +107,13 @@ function formatKg(value: string) {
                     </div>
                 </div>
             </header>
+            <p
+                v-if="$page.props.errors?.hapus"
+                role="alert"
+                class="mb-4 rounded-xl bg-rose-50 p-4 text-rose-700"
+            >
+                {{ $page.props.errors.hapus }}
+            </p>
             <section aria-label="Daftar Data Panen">
                 <div
                     class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
@@ -172,7 +180,9 @@ function formatKg(value: string) {
                     <div
                         class="flex items-center justify-between border-b border-stone-100 px-5 py-4"
                     >
-                        <p class="font-semibold text-stone-800">Daftar data</p>
+                        <p class="font-semibold text-stone-800">
+                            Nota penjualan
+                        </p>
                         <span class="text-xs font-medium text-stone-400"
                             >{{ filteredPanens.length }} baris</span
                         >
@@ -191,7 +201,7 @@ function formatKg(value: string) {
                                         scope="col"
                                         class="px-5 py-4 text-left text-xs font-bold tracking-wider whitespace-nowrap text-stone-500 uppercase"
                                     >
-                                        Blok Kebun
+                                        Blok · Berat · Pendapatan
                                     </th>
                                     <th
                                         scope="col"
@@ -225,13 +235,48 @@ function formatKg(value: string) {
                                         }}</span>
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
-                                        <span
-                                            class="font-semibold text-stone-900"
-                                            >{{
-                                                p.blok_kebun?.nama ??
-                                                'Blok tidak tersedia'
-                                            }}</span
+                                        <strong
+                                            >{{ p.nomor ?? '#' + p.id }} ·
+                                            {{ formatDate(p.tanggal) }}</strong
                                         >
+                                        <p
+                                            v-if="p.rekap"
+                                            class="text-amber-700"
+                                        >
+                                            Rekap pembeli · dikecualikan
+                                        </p>
+                                        <p v-for="b in p.bloks" :key="b.id">
+                                            {{ b.nama }} ·
+                                            {{
+                                                b.pivot.berat === null
+                                                    ? 'Berat dan pendapatan belum teralokasi'
+                                                    : kg(b.pivot.berat) +
+                                                      ' · ' +
+                                                      (p.aktual === null
+                                                          ? 'Belum dikonfirmasi'
+                                                          : p.alokasi[b.id]
+                                                                  .pendapatan ===
+                                                              null
+                                                            ? 'Pendapatan belum teralokasi'
+                                                            : rupiah(
+                                                                  p.alokasi[
+                                                                      b.id
+                                                                  ]
+                                                                      .pendapatan ??
+                                                                      0,
+                                                              ))
+                                            }}
+                                        </p>
+                                        <a
+                                            v-if="p.foto"
+                                            :href="show.url(p.id)"
+                                            target="_blank"
+                                            class="font-semibold text-emerald-800 underline"
+                                            >Foto nota</a
+                                        >
+                                        <p class="max-w-xs whitespace-normal">
+                                            {{ p.catatan }}
+                                        </p>
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span class="text-stone-600">{{
@@ -245,13 +290,30 @@ function formatKg(value: string) {
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <span
                                             class="inline-flex rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-800"
-                                            >{{ formatKg(p.berat) }}</span
+                                            >{{ kg(p.berat) }}</span
+                                        >
+                                        <template v-if="p.harga !== null"
+                                            ><p>
+                                                {{ rupiah(p.harga) }}/kg ·
+                                                Sistem
+                                                {{ rupiah(p.sistem ?? 0) }}
+                                            </p>
+                                            <strong>{{
+                                                p.aktual === null
+                                                    ? 'Belum dikonfirmasi'
+                                                    : 'Aktual ' +
+                                                      rupiah(p.aktual)
+                                            }}</strong>
+                                            <p v-if="p.aktual !== null">
+                                                Selisih
+                                                {{ rupiah(p.selisih ?? 0) }}
+                                            </p></template
                                         >
                                     </td>
                                     <td class="px-5 py-4 whitespace-nowrap">
                                         <div class="flex items-center gap-2">
                                             <Link
-                                                :href="`/panen/${p.id}/edit`"
+                                                :href="edit(p.id)"
                                                 class="inline-flex min-h-9 items-center rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
                                                 ><svg
                                                     class="mr-1.5 h-3.5 w-3.5 shrink-0"
@@ -268,7 +330,7 @@ function formatKg(value: string) {
                                                     /></svg
                                                 ><span>Edit</span></Link
                                             ><Link
-                                                :href="`/panen/${p.id}`"
+                                                :href="destroy.url(p.id)"
                                                 method="delete"
                                                 as="button"
                                                 class="inline-flex min-h-9 items-center rounded-lg px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
@@ -340,7 +402,7 @@ function formatKg(value: string) {
                         Tambahkan data untuk mulai mengelola aktivitas kebun.
                     </p>
                     <Link
-                        href="/panen/create"
+                        :href="create()"
                         class="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
                         >Catat panen
                         <span class="ml-2" aria-hidden="true">→</span></Link

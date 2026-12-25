@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PerhitunganUpah extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $table = 'perhitungan_upah';
@@ -31,7 +34,8 @@ class PerhitunganUpah extends Model
         'selisih' => 'decimal:2',
     ];
 
-    public function periodePanen()
+    /** @return BelongsTo<PeriodePanen, $this> */
+    public function periodePanen(): BelongsTo
     {
         return $this->belongsTo(PeriodePanen::class, 'periode_panen_id');
     }

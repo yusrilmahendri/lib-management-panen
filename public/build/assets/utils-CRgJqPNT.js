@@ -1,1 +1,0 @@
-function e(e){if(!e)return`—`;let t=e.slice(0,10).split(`-`);if(t.length!==3||t[0].length!==4)return e;let[n,r,i]=t;return`${i}/${r}/${n}`}export{e as t};
