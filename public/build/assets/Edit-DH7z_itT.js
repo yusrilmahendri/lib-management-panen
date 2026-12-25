@@ -1,0 +1,1 @@
+import{I as e,T as t,b as n,p as r,y as i}from"./app-BJA0hkoI.js";import{t as a}from"./Create-B_36-t-9.js";var o=i({__name:`Edit`,props:{panen:{},pekerjas:{},blokKebuns:{},periodePanens:{}},setup(i){return(i,o)=>(t(),r(a,e(n(i.$props)),null,16))}});export{o as default};
